@@ -33,3 +33,23 @@ ios/Podfile.lock
 /linux/
 /windows/
 /web/
+
+# --- backup baseline ---
+node_modules/
+build/
+dist/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+.gradle/
+.pio/
+target/
+Pods/
+DerivedData/
+.next/
+coverage/
+.env
+.env.*
+!.env.example

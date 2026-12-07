@@ -17,6 +17,13 @@
   "restart": "Restart",
   "gameOver": "GAME OVER",
   "yourScore": "SCORE: {score}",
+  "@yourScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
   "playAgain": "PLAY AGAIN",
   "paused": "PAUSED",
   "backToMenu": "Main Menu",
@@ -37,17 +44,25 @@
   "overallStats": "Overall Stats",
   "gamesPlayed": "Games Played",
   "totalPlaytime": "Total Playtime",
+  "draw": "DRAW!",
+  "you": "YOU",
+  "bot": "BOT",
+  "pvpVsBot": "PvP (vs Bot)",
+  "wins": "WINS",
   "tetrisStats": "Stats: Tetris",
-  "editProfile": "Edit",
-  "chooseAvatar": "Choose Avatar",
-  "leaderboard": "Leaderboard",
-  "topPlayers": "Top Players",
-  "logout": "Sign Out",
-  "loginError": "Login failed. Please check your configuration and try again.",
-  "welcome": "Welcome!",
-  "signInWithGoogle": "Sign in with Google",
-  "signInWithApple": "Sign in with Apple",
-  "continueAsGuest": "Continue as Guest",
-  "loginSuccess": "Login Successful!",
-  "loginCancelled": "Login cancelled."
+  "snakeStats": "Stats: Snake",
+  "pvpWins": "PvP Wins",
+  "startGame": "Start Game",
+  "snakeBorderlessField": "Borderless Field",
+  "snakeBorderlessFieldSubtitle": "The snake will appear on the opposite side",
+  "startingLevel": "Starting Level",
+  "tetrisEnableGarbageLines": "Enable Garbage Lines",
+  "tetrisEnableGarbageLinesSubtitle": "At max level, a line appears every 7 pieces",
+  "tetrisEnableBlockGravity": "Enable Block Gravity",
+  "tetrisEnableBlockGravitySubtitle": "Unsupported blocks will fall down",
+  "findOpponent": "Find Opponent",
+  "searchingForOpponent": "Searching for opponent...",
+  "cancel": "Cancel",
+  "multiSnakeChaos": "Multi-Snake Chaos",
+  "multiSnakeChaosSubtitle": "10 snakes, 100x100 field, eat or be eaten!"
 }

@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import 'board.dart'; // ИЗМЕНЕНО: Импортируем стандартную доску
 import 'piece.dart';
 
@@ -42,7 +43,8 @@ class BotPlayer {
         if (!_simulateIsValidPosition(board, simPiece, startPos)) continue;
 
         Point<int> finalPos = startPos;
-        while (_simulateIsValidPosition(board, simPiece, Point(finalPos.x, finalPos.y + 1))) {
+        while (_simulateIsValidPosition(
+            board, simPiece, Point(finalPos.x, finalPos.y + 1))) {
           finalPos = Point(finalPos.x, finalPos.y + 1);
         }
 
@@ -60,7 +62,9 @@ class BotPlayer {
 
   // Улучшенная функция оценки, которая штрафует за высоту, "дыры" и неровности
   double _evaluateBoard(GameBoard board, Piece piece, Point<int> position) {
-    List<List<bool>> tempGrid = board.grid.map((row) => row.map((cell) => cell != null).toList()).toList();
+    List<List<bool>> tempGrid = board.grid
+        .map((row) => row.map((cell) => cell != null).toList())
+        .toList();
 
     // Симулируем размещение фигуры
     for (int y = 0; y < piece.shape.length; y++) {
@@ -98,7 +102,7 @@ class BotPlayer {
     }
 
     // Коэффициенты для оценки, взятые из популярных реализаций ИИ для Тетриса
-    return - (aggregateHeight * 0.51) - (holes * 0.76) - (bumpiness * 0.18);
+    return -(aggregateHeight * 0.51) - (holes * 0.76) - (bumpiness * 0.18);
   }
 
   // Вспомогательный метод для симуляции, чтобы не зависеть от currentPiece на доске
@@ -108,7 +112,10 @@ class BotPlayer {
         if (piece.shape[y][x] == 1) {
           int newX = pos.x + x;
           int newY = pos.y + y;
-          if (newX < 0 || newX >= GameBoard.cols || newY >= GameBoard.rows || (newY >= 0 && board.grid[newY][newX] != null)) {
+          if (newX < 0 ||
+              newX >= GameBoard.cols ||
+              newY >= GameBoard.rows ||
+              (newY >= 0 && board.grid[newY][newX] != null)) {
             return false;
           }
         }
@@ -121,5 +128,6 @@ class BotPlayer {
 class _Move {
   final int rotations;
   final int xPosition;
+
   _Move(this.rotations, this.xPosition);
 }

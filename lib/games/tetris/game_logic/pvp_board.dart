@@ -1,9 +1,11 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+
+import '../../../common/enums.dart'; // ИМПОРТИРУЕМ
+import '../tetris_game_settings.dart';
 import 'board.dart';
 import 'piece.dart';
-
-enum PlayerType { human, bot }
 
 class SharedBoardPvpGame {
   // The single, shared board for both players
@@ -18,12 +20,16 @@ class SharedBoardPvpGame {
   late Piece humanNextPiece;
   late Piece botNextPiece;
 
-  SharedBoardPvpGame() {
-    board = GameBoard();
+  SharedBoardPvpGame({required TetrisGameSettings settings}) {
+    board = GameBoard(settings: settings);
     // Subscribe to the piece placed event to switch turns
     board.onPiecePlaced = switchTurn;
-    // Garbage lines are not used in this mode
-    board.onLinesCleared = null;
+
+    // --- ИЗМЕНЕНО: Больше не отключаем колбэк ---
+    // Это позволит механикам гравитации и подсчета очков работать
+    // на общей доске. Мусорные линии также будут работать, так как
+    // они встроены в `_placePiece` в GameBoard.
+    // board.onLinesCleared = null; // СТРОКА УДАЛЕНА
 
     _fillBag(_humanBag);
     _fillBag(_botBag);
@@ -73,20 +79,28 @@ class SharedBoardPvpGame {
   void switchTurn() {
     if (board.isGameOver()) return;
 
-    currentPlayer = (currentPlayer == PlayerType.human) ? PlayerType.bot : PlayerType.human;
+    currentPlayer =
+    (currentPlayer == PlayerType.human) ? PlayerType.bot : PlayerType.human;
     _spawnNewPieceForCurrentPlayer();
   }
 
   // Delegate piece control methods to the board
   void moveLeft() => board.moveLeft();
+
   void moveRight() => board.moveRight();
+
   void moveDown() => board.moveDown();
+
   void rotate() => board.rotate();
+
   void hardDrop() => board.hardDrop();
 
   // Methods to get game state
   bool isGameOver() => board.isGameOver();
+
   int get score => board.score;
+
   List<List<Color?>> get grid => board.grid;
+
   Piece get currentPiece => board.currentPiece;
 }

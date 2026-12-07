@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
+
 import '../l10n/app_localizations.dart';
 import '../services/firebase_service.dart';
 
@@ -79,33 +80,38 @@ class _LoginScreenState extends State<LoginScreen> {
         child: _isLoading
             ? const CircularProgressIndicator()
             : Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l10n.welcome, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium),
-              const SizedBox(height: 50),
-              ElevatedButton.icon(
-                icon: const Icon(Icons.g_mobiledata),
-                label: Text(l10n.signInWithGoogle),
-                onPressed: () => _attemptLogin(_firebaseService.signInWithGoogle()),
-              ),
-              const SizedBox(height: 16),
-              if (_isAppleSignInAvailable)
-                ElevatedButton.icon(
-                  icon: const Icon(Icons.apple),
-                  label: Text(l10n.signInWithApple),
-                  onPressed: () => _attemptLogin(_firebaseService.signInWithApple()),
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(l10n.welcome,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.headlineMedium),
+                    const SizedBox(height: 50),
+                    ElevatedButton.icon(
+                      icon: const Icon(Icons.g_mobiledata),
+                      label: Text(l10n.signInWithGoogle),
+                      onPressed: () =>
+                          _attemptLogin(_firebaseService.signInWithGoogle()),
+                    ),
+                    const SizedBox(height: 16),
+                    if (_isAppleSignInAvailable)
+                      ElevatedButton.icon(
+                        icon: const Icon(Icons.apple),
+                        label: Text(l10n.signInWithApple),
+                        onPressed: () =>
+                            _attemptLogin(_firebaseService.signInWithApple()),
+                      ),
+                    if (_isAppleSignInAvailable) const SizedBox(height: 16),
+                    OutlinedButton(
+                      child: Text(l10n.continueAsGuest),
+                      onPressed: () =>
+                          _attemptLogin(_firebaseService.signInAnonymously()),
+                    )
+                  ],
                 ),
-              if (_isAppleSignInAvailable) const SizedBox(height: 16),
-              OutlinedButton(
-                child: Text(l10n.continueAsGuest),
-                onPressed: () => _attemptLogin(_firebaseService.signInAnonymously()),
-              )
-            ],
-          ),
-        ),
+              ),
       ),
     );
   }

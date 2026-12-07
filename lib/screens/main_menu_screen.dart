@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../l10n/app_localizations.dart';
 import 'game_selection_screen.dart';
 import 'profile_screen.dart';
@@ -59,7 +60,8 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                         context,
                         text: l10n.selectMode,
                         color: const Color(0xFF3498db),
-                        onPressed: () => _navigateTo(const GameSelectionScreen()),
+                        onPressed: () =>
+                            _navigateTo(const GameSelectionScreen()),
                       ),
                     ],
                   ),
@@ -93,8 +95,8 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
 
   Widget _buildMenuButton(BuildContext context,
       {required String text,
-        required Color color,
-        required VoidCallback onPressed}) {
+      required Color color,
+      required VoidCallback onPressed}) {
     return SizedBox(
       width: MediaQuery.of(context).size.width * 0.7,
       child: ElevatedButton(

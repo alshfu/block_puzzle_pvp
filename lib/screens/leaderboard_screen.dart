@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../l10n/app_localizations.dart';
 import '../models/player_stats.dart';
 import '../services/firebase_service.dart';
@@ -36,7 +37,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
-          if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
+          if (snapshot.hasError ||
+              !snapshot.hasData ||
+              snapshot.data!.isEmpty) {
             return Center(child: Text('Не удалось загрузить таблицу лидеров.'));
           }
 
@@ -46,7 +49,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             itemCount: players.length,
             itemBuilder: (context, index) {
               final player = players[index];
-              final placeColor = index < 3 ? Colors.amber.shade600 : Colors.white70;
+              final placeColor =
+                  index < 3 ? Colors.amber.shade600 : Colors.white70;
               return Card(
                 color: Theme.of(context).cardColor.withOpacity(0.5),
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),

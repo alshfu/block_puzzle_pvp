@@ -1,5 +1,7 @@
-import 'dart:math';
+import 'dart:math'; // Для Random()
+
 import 'package:flutter/material.dart';
+
 import '../l10n/app_localizations.dart';
 import '../models/player_stats.dart';
 import '../services/firebase_service.dart';
@@ -24,7 +26,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _loadProfile();
   }
 
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
   Future<void> _loadProfile() async {
+    if (!mounted) return;
     setState(() => _isLoading = true);
     final stats = await _firebaseService.loadPlayerStats();
     if (mounted) {
@@ -37,7 +46,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _saveProfile() async {
-    if (_stats == null) return;
+    if (_stats == null || !mounted) return;
 
     final newName = _nameController.text.trim();
     if (newName.isEmpty) return;
@@ -45,7 +54,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() => _isLoading = true);
     _stats!.playerName = newName;
 
-    // ИСПРАВЛЕНИЕ: Вызываем правильный метод `savePlayerProfile`
     await _firebaseService.savePlayerProfile(_stats!);
 
     if (mounted) {
@@ -53,91 +61,94 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.profileSaved)),
       );
-      _loadProfile();
+      // Перезагружаем профиль, чтобы обновить UI после сохранения
+      await _loadProfile();
     }
   }
 
-  void _changeAvatar() async {
+  void _changeAvatar() {
     if (_stats == null) return;
     setState(() {
-      _stats!.avatarId = Random().nextInt(10000);
+      _stats!.avatarId = Random().nextInt(10000); // Генерируем новый случайный ID
     });
-    await _saveProfile();
   }
 
-  // ... (остальной код виджета без изменений)
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.profile),
         backgroundColor: Colors.transparent,
-      ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _stats == null
-          ? Center(child: Text('Не удалось загрузить профиль'))
-          : ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _buildProfileHeader(l10n),
-          const SizedBox(height: 24),
-          _buildStatsCard(l10n),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildProfileHeader(AppLocalizations l10n) {
-    return Column(
-      children: [
-        GestureDetector(
-          onTap: _changeAvatar,
-          child: Stack(
-            alignment: Alignment.bottomRight,
-            children: [
-              IdenticonAvatar(text: _stats!.playerName, seed: _stats!.avatarId, size: 100),
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).primaryColor,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.refresh, size: 20, color: Colors.white),
-              )
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _nameController,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                decoration: InputDecoration(
-                  hintText: l10n.enterYourName,
-                  border: InputBorder.none,
-                ),
-              ),
-            ),
+        elevation: 0,
+        actions: [
+          if (!_isLoading) // Показываем кнопку сохранения только когда данные загружены
             IconButton(
               icon: const Icon(Icons.save),
               onPressed: _saveProfile,
+              tooltip: l10n.save,
             ),
+        ],
+      ),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : SingleChildScrollView( // Добавляем SingleChildScrollView для предотвращения переполнения
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            // Аватар и имя
+            IdenticonAvatar(
+              text: _stats!.playerName,
+              seed: _stats!.avatarId,
+              size: 100,
+            ),
+            const SizedBox(height: 16),
+            TextButton.icon(
+              onPressed: _changeAvatar,
+              icon: const Icon(Icons.refresh),
+              label: Text(l10n.chooseAvatar),
+            ),
+            const SizedBox(height: 24),
+            // Поле ввода имени игрока
+            TextField(
+              controller: _nameController,
+              decoration: InputDecoration(
+                labelText: l10n.playerName,
+                hintText: l10n.enterYourName,
+                border: const OutlineInputBorder(),
+                suffixIcon: _nameController.text.isNotEmpty
+                    ? IconButton(
+                  icon: const Icon(Icons.clear),
+                  onPressed: () {
+                    _nameController.clear();
+                    setState(() {}); // Перестраиваем виджет, чтобы скрыть кнопку очистки
+                  },
+                )
+                    : null,
+              ),
+              onChanged: (value) {
+                setState(() {}); // Перестраиваем виджет, чтобы показать/скрыть кнопку очистки
+              },
+              onSubmitted: (_) => _saveProfile(), // Сохраняем при отправке
+            ),
+            const SizedBox(height: 24),
+            // Уровень игрока
+            _buildStatRow(l10n.playerLevel, '${_stats!.level}'),
+            const SizedBox(height: 24),
+            // Карточка статистики
+            _buildStatsCard(l10n),
           ],
         ),
-        Text('${l10n.playerLevel}: ${_stats!.level}', style: TextStyle(color: Colors.white70)),
-      ],
+      ),
     );
   }
 
   Widget _buildStatsCard(AppLocalizations l10n) {
     final playtime = Duration(seconds: _stats!.totalPlaytimeSeconds);
-    final playtimeFormatted = "${playtime.inHours}h ${playtime.inMinutes.remainder(60)}m";
+    final playtimeFormatted =
+        "${playtime.inHours}h ${playtime.inMinutes.remainder(60)}m";
 
     return Card(
       color: Theme.of(context).cardColor.withOpacity(0.5),
@@ -146,13 +157,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.statistics, style: Theme.of(context).textTheme.titleLarge),
+            Text(l10n.statistics,
+                style: Theme.of(context).textTheme.titleLarge),
             const Divider(height: 24),
             _buildStatRow(l10n.gamesPlayed, '${_stats!.gamesPlayed}'),
             _buildStatRow(l10n.totalPlaytime, playtimeFormatted),
+
+            // Статистика Тетриса
             const Divider(height: 24),
-            Text(l10n.tetrisStats, style: Theme.of(context).textTheme.titleMedium),
+            Text(l10n.tetrisStats,
+                style: Theme.of(context).textTheme.titleMedium),
             _buildStatRow(l10n.highScore, '${_stats!.tetrisHighScore}'),
+            _buildStatRow(l10n.pvpWins, '${_stats!.tetrisPvpWins}'),
+
+            // Статистика Змейки
+            const Divider(height: 24),
+            Text(l10n.snakeStats, // Используем новый ключ локализации
+                style: Theme.of(context).textTheme.titleMedium),
+            _buildStatRow(l10n.highScore, '${_stats!.snakeHighScore}'),
+            _buildStatRow(l10n.pvpWins, '${_stats!.snakePvpWins}'),
           ],
         ),
       ),
@@ -165,16 +188,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(color: Colors.white70)),
-          Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          Text(label, style: const TextStyle(color: Colors.white70)),
+          Text(value,
+              style:
+              const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
         ],
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    super.dispose();
   }
 }

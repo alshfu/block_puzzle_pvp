@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../game_logic/piece.dart';
 
 class GameBoardDisplay extends StatelessWidget {

@@ -1,6 +1,8 @@
 // lib/games/tetris/game_logic/base_board.dart (новый файл)
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+
 import 'piece.dart';
 
 abstract class BaseGameBoard {
@@ -24,9 +26,8 @@ abstract class BaseGameBoard {
   void moveRight() => _tryMove(const Point(1, 0));
 
   void rotate() {
-    final originalShape = currentPiece.shape
-        .map((row) => List<int>.from(row))
-        .toList();
+    final originalShape =
+        currentPiece.shape.map((row) => List<int>.from(row)).toList();
     currentPiece.rotate();
     if (!isValidPosition(currentPiece.position)) {
       currentPiece.shape = originalShape;
@@ -58,7 +59,9 @@ abstract class BaseGameBoard {
         if (s[y][x] == 1) {
           int newX = pos.x + x;
           int newY = pos.y + y;
-          if (newX < 0 || newX >= cols || newY >= rows ||
+          if (newX < 0 ||
+              newX >= cols ||
+              newY >= rows ||
               (newY >= 0 && grid[newY][newX] != null)) {
             return false;
           }

@@ -1,12 +1,12 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+
+import 'firebase_options.dart'; // ИСПРАВЛЕНИЕ: Добавлен импорт сгенерированного файла
 import 'l10n/app_localizations.dart';
 import 'screens/game_selection_screen.dart';
 import 'screens/login_screen.dart';
-import 'firebase_options.dart'; // ИСПРАВЛЕНИЕ: Добавлен импорт сгенерированного файла
 
 void main() async {
   // Эти две строки абсолютно необходимы для правильной работы Firebase.
